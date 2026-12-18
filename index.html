@@ -36,6 +36,10 @@
       font-weight: 600;
       margin-bottom: 16px;
     }
+    .badge.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+    }
     h2 { font-size: 22px; margin-bottom: 10px; }
     p { font-size: 14px; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
     button {
@@ -65,16 +69,16 @@
 <body>
 
   <div class="card" id="gate">
-    <div class="badge">QR Code Terverifikasi</div>
-    <h2>Kode Plat Ditemukan!</h2>
-    <p>Klik tombol di bawah untuk membuka hasil dekripsi plat nomor kendaraan panitia.</p>
-    <button onclick="bukaVideo()">BUKA KODE SEKARANG</button>
+    <div class="badge" id="badge">QR Code Terverifikasi</div>
+    <h2 id="judul">Kode Plat Ditemukan!</h2>
+    <p id="pesan">Klik tombol di bawah untuk membuka hasil dekripsi plat nomor kendaraan panitia.</p>
+    <button id="btnBuka" onclick="bukaVideo()">BUKA KODE SEKARANG</button>
   </div>
 
   <video id="vid" playsinline controls></video>
 
   <script>
-    // Sesuaikan nama file dengan yang ada di repositori GitHub kamu
+    // Sesuaikan nama file persis dengan yang ada di repositori GitHub kamu
     const DAFTAR_VIDEO = {
       "1": "Calon si raja dangdut.mp4",
       "2": "MingguGanteng.mp4",
@@ -83,13 +87,24 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const idVideo = params.get("v") || "1";
-    const fileVideo = DAFTAR_VIDEO[idVideo] || DAFTAR_VIDEO["1"];
+    const idVideo = params.get("v");
+    const fileVideo = idVideo ? DAFTAR_VIDEO[idVideo] : null;
+
+    // Jika link dibuka tanpa ?v=1..4 atau ID tidak ada, tampilkan peringatan
+    if (!fileVideo) {
+      const badge = document.getElementById('badge');
+      badge.textContent = "QR Code Tidak Valid";
+      badge.classList.add('error');
+      document.getElementById('judul').textContent = "Kode Tidak Ditemukan";
+      document.getElementById('pesan').textContent = "Silakan scan QR code yang tersedia dari panitia untuk membuka petunjuk.";
+      document.getElementById('btnBuka').style.display = 'none';
+    }
 
     function bukaVideo() {
+      if (!fileVideo) return;
       document.getElementById('gate').style.display = 'none';
       const v = document.getElementById('vid');
-      v.src = fileVideo;
+      v.src = encodeURI(fileVideo);
       v.style.display = 'block';
       v.play();
     }
